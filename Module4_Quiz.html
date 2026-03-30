@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 4 Quiz — IT Project Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14; --surface: #161920; --surface2: #1e2130; --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+    --accent: #34d48a; --accent-soft: rgba(52,212,138,0.1); --success: #34d48a; --success-soft: rgba(52,212,138,0.1);
+    --danger: #f76f6f; --danger-soft: rgba(247,111,111,0.1); --text: #e8eaf0; --text-muted: #7a7f94; --text-dim: #4a5068;
+    --mono: 'Space Mono', monospace; --sans: 'Sora', sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem 4rem; }
+  body::before { content: ''; position: fixed; top: -200px; left: 50%; transform: translateX(-50%); width: 600px; height: 400px; background: radial-gradient(ellipse, rgba(52,212,138,0.07) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+  .header { text-align: center; margin-bottom: 2.5rem; position: relative; z-index: 1; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border: 1px solid rgba(52,212,138,0.2); padding: 4px 12px; border-radius: 99px; margin-bottom: 1rem; }
+  h1 { font-size: clamp(22px, 4vw, 32px); font-weight: 600; letter-spacing: -0.03em; color: #fff; line-height: 1.2; margin-bottom: 0.5rem; }
+  .subtitle { font-size: 14px; color: var(--text-muted); font-weight: 300; }
+  .quiz-wrap { width: 100%; max-width: 660px; position: relative; z-index: 1; }
+  .progress-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .progress-label { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .progress-track { width: 100%; height: 3px; background: var(--surface2); border-radius: 99px; margin-bottom: 1.75rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #34d48a, #6ee7b7); border-radius: 99px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.75rem; margin-bottom: 1rem; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .section-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 14px; }
+  .section-badge::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.5; }
+  .q-text { font-size: 16px; font-weight: 500; line-height: 1.6; color: #fff; margin-bottom: 1.25rem; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { display: flex; align-items: center; gap: 12px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--text); font-family: var(--sans); text-align: left; transition: all 0.15s ease; }
+  .opt:hover:not(:disabled) { background: #252a3a; border-color: var(--border2); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: var(--success-soft); border-color: rgba(52,212,138,0.3); color: var(--success); }
+  .opt.wrong { background: var(--danger-soft); border-color: rgba(247,111,111,0.3); color: var(--danger); }
+  .opt.revealed { background: rgba(52,212,138,0.06); border-color: rgba(52,212,138,0.2); color: rgba(52,212,138,0.6); }
+  .opt-letter { font-family: var(--mono); font-size: 11px; font-weight: 700; min-width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.04); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .feedback { margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-size: 13px; line-height: 1.6; display: none; }
+  .feedback.show { display: block; animation: fadeUp 0.2s ease; }
+  .feedback.correct { background: var(--success-soft); color: var(--success); border: 1px solid rgba(52,212,138,0.15); }
+  .feedback.wrong { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(247,111,111,0.15); }
+  .next-btn { display: flex; align-items: center; gap: 8px; margin-top: 1rem; padding: 11px 22px; background: var(--accent-soft); border: 1px solid rgba(52,212,138,0.25); border-radius: 10px; color: var(--accent); font-family: var(--sans); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+  .next-btn:hover { background: rgba(52,212,138,0.18); }
+  .next-btn .arrow { font-size: 16px; transition: transform 0.15s; }
+  .next-btn:hover .arrow { transform: translateX(3px); }
+  .results { text-align: center; padding: 3rem 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; animation: fadeUp 0.4s ease; }
+  .score-ring { width: 120px; height: 120px; margin: 0 auto 1.5rem; position: relative; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .score-pct { font-family: var(--mono); font-size: 26px; font-weight: 700; color: #fff; }
+  .score-sub { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+  .result-title { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+  .result-msg { font-size: 14px; color: var(--text-muted); line-height: 1.6; max-width: 360px; margin: 0 auto 1.75rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.75rem; }
+  .stat { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .stat-n { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .stat-n.green { color: var(--success); } .stat-n.red { color: var(--danger); } .stat-n.blue { color: var(--accent); }
+  .stat-l { font-size: 11px; color: var(--text-muted); }
+  .restart-btn { padding: 12px 28px; background: transparent; border: 1px solid var(--border2); border-radius: 10px; color: var(--text); font-family: var(--sans); font-size: 14px; cursor: pointer; transition: all 0.15s; }
+  .restart-btn:hover { background: var(--surface2); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="tag">Week 4 · IT Project Management · SEU</div>
+  <h1>Project Integration<br>Management</h1>
+  <p class="subtitle">Module 4 Quiz — Strategic Planning, Charters, Change Control & More</p>
+</div>
+<div class="quiz-wrap">
+  <div class="progress-row">
+    <span class="progress-label" id="prog-label">1 of 30</span>
+    <span class="progress-label" id="score-live">Score: 0</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div id="quiz-body"></div>
+</div>
+<script>
+const questions = [
+  { section: "Integration Management", q: "Project integration management involves:", opts: ["Managing only the technical aspects of a project","Coordinating all other project management knowledge areas throughout the project life cycle","Integrating different software systems","Managing only the schedule and budget"], ans: 1, exp: "Project integration management involves coordinating all of the other project management knowledge areas throughout a project's life cycle to ensure all elements come together at the right times." },
+  { section: "Integration Management", q: "Project integration management is NOT the same thing as:", opts: ["Developing project charters","Software integration","Performing integrated change control","Closing the project or phase"], ans: 1, exp: "The slides explicitly state: 'Project integration management is not the same thing as software integration.'" },
+  { section: "Integration Management", q: "Which process involves using existing knowledge and creating new knowledge to achieve project objectives while contributing to organizational learning?", opts: ["Directing and managing project work","Managing project knowledge","Performing integrated change control","Closing the project or phase"], ans: 1, exp: "Managing project knowledge involves using existing knowledge and creating new knowledge to achieve project objectives while also contributing to organizational learning." },
+  { section: "Strategic Planning", q: "SWOT analysis stands for:", opts: ["Scope, Work, Objectives, Timeline","Strengths, Weaknesses, Opportunities, Threats","Strategy, Workflow, Operations, Tactics","Systems, Workflow, Oversight, Tracking"], ans: 1, exp: "Organizations often perform a SWOT analysis — Analyzing Strengths, Weaknesses, Opportunities, and Threats — as part of strategic planning." },
+  { section: "Strategic Planning", q: "How many common techniques are listed in the slides for selecting IT projects?", opts: ["Three","Four","Five","Six"], ans: 2, exp: "Five common techniques for selecting projects: focusing on broad organizational needs, categorizing IT projects, performing NPV or other financial analyses, using a weighted scoring model, and implementing a balanced scorecard." },
+  { section: "Strategic Planning", q: "For a project to be selected based on broad organizational needs, it must meet three criteria. Which option correctly lists all three?", opts: ["There is a need, funds are available, and there is a will to make the project succeed","There is a sponsor, a team, and a timeline","The scope, cost, and quality are defined","The project has a charter, a WBS, and a Gantt chart"], ans: 0, exp: "The three criteria are: there is a need for the project, there are funds available, and there's a strong will to make the project succeed." },
+  { section: "Strategic Planning", q: "Which of the following is NOT listed as a category for the impetus of project selection?", opts: ["Problems","Opportunity","Directives","Risks"], ans: 3, exp: "The three categories based on impetus are: Problems, Opportunity, and Directives. 'Risks' is not one of them." },
+  { section: "Financial Analysis", q: "What does NPV stand for?", opts: ["Net Profit Value","Net Present Value","New Project Valuation","Net Project Variables"], ans: 1, exp: "NPV stands for Net Present Value — a method of calculating the expected net monetary gain or loss from a project by discounting all expected future cash inflows and outflows to the present point in time." },
+  { section: "Financial Analysis", q: "When evaluating projects using NPV, which projects should be considered?", opts: ["Projects with a negative NPV","Projects with NPV equal to zero","Projects with a positive NPV","All projects regardless of NPV"], ans: 2, exp: "Projects with a positive NPV should be considered if financial value is a key criterion. The higher the NPV, the better." },
+  { section: "Financial Analysis", q: "The formula for ROI is:", opts: ["(Benefits - Costs) / Benefits","(Total discounted benefits - total discounted costs) / discounted costs","Net income / total revenue","Project benefits / project duration"], ans: 1, exp: "ROI = (total discounted benefits - total discounted costs) / discounted costs. The higher the ROI, the better." },
+  { section: "Financial Analysis", q: "The payback period is:", opts: ["The time it takes to complete a project","The amount of time to recoup total dollars invested in a project through net cash inflows","The duration of the project planning phase","The time from project start to first delivery"], ans: 1, exp: "The payback period is the amount of time it will take to recoup, in the form of net cash inflows, the total dollars invested in a project." },
+  { section: "Financial Analysis", q: "The Internal Rate of Return (IRR) can be calculated by finding the discount rate that makes:", opts: ["ROI equal to 100%","NPV equal to zero","Payback period equal to one year","Benefits equal to costs"], ans: 1, exp: "Internal rate of return (IRR) can be calculated by finding the discount rate that makes the NPV equal to zero." },
+  { section: "Financial Analysis", q: "The discount factor formula is:", opts: ["1 / (1 - r)^t","r × t","1 / (1 + r)^t","(1 + r)^t"], ans: 2, exp: "The discount factor = 1 / (1 + r)^t, where r = discount rate and t = year." },
+  { section: "Weighted Scoring", q: "In a weighted scoring model, what must the assigned weights (percentages) add up to?", opts: ["50%","75%","100%","200%"], ans: 2, exp: "In a weighted scoring model, you assign weights (percentages) to each criterion so they add up to 100%." },
+  { section: "Weighted Scoring", q: "A balanced scorecard converts an organization's value drivers into:", opts: ["A project charter","A series of defined metrics","A WBS","A risk register"], ans: 1, exp: "A balanced scorecard is a methodology that converts an organization's value drivers — such as customer service, innovation, operational efficiency, and financial performance — to a series of defined metrics." },
+  { section: "Project Charter", q: "A project charter is a document that:", opts: ["Lists all project risks","Formally recognizes the existence of a project and provides direction on objectives and management","Details the project budget breakdown","Describes the project's technical architecture"], ans: 1, exp: "A project charter is a document that formally recognizes the existence of a project and provides direction on the project's objectives and management." },
+  { section: "Project Charter", q: "Why should key project stakeholders sign a project charter?", opts: ["To legally bind them to the project costs","To acknowledge agreement on the need and intent of the project","To authorize the project manager to spend the budget","To confirm the technical requirements are correct"], ans: 1, exp: "Key project stakeholders should sign a project charter to acknowledge agreement on the need and intent of the project; a signed charter is a key output of project integration management." },
+  { section: "Project Mgmt Plans", q: "A project management plan is used to:", opts: ["Replace the project charter","Coordinate all project planning documents and guide a project's execution and control","Track individual team member performance","Document only the project budget"], ans: 1, exp: "A project management plan is a document used to coordinate all project planning documents and help guide a project's execution and control." },
+  { section: "Project Mgmt Plans", q: "Project management plans should be:", opts: ["Finalized and never changed","Dynamic, flexible, and receptive to change","Only updated during the planning phase","Strictly technical documents"], ans: 1, exp: "Project management plans should be dynamic, flexible, and receptive to change when the environment or project changes." },
+  { section: "Project Execution", q: "Project planning and project execution are described as:", opts: ["Completely separate activities","Intertwined and inseparable activities","Sequential activities with no overlap","Independent activities done by different teams"], ans: 1, exp: "Project planning and execution are intertwined and inseparable activities. Project managers must solicit input from the team to develop realistic plans." },
+  { section: "Project Execution", q: "What is a 'baseline' in project management?", opts: ["The original project charter","The approved project management plan plus approved changes","The initial cost estimate only","The first version of the WBS"], ans: 1, exp: "A baseline is the approved project management plan plus approved changes." },
+  { section: "Change Control", q: "What is the modern view of project management regarding changes?", opts: ["Changes are always harmful and should be avoided","Project management is a process of constant communication and negotiation, and changes are often beneficial","Changes must be rejected immediately","Changes are the project manager's responsibility alone"], ans: 1, exp: "The modern view: project management is a process of constant communication and negotiation. Changes are often beneficial, and the project team should plan for them." },
+  { section: "Change Control", q: "A Change Control System is best described as:", opts: ["An informal verbal agreement process","A formal documented process describing when/how documents can be changed and who is authorized","A software tool for tracking bugs","A daily standup meeting format"], ans: 1, exp: "A Change Control System is a formal, documented process that describes when and how official project documents and work may be changed, and describes who is authorized to make changes." },
+  { section: "Change Control", q: "What does CCB stand for?", opts: ["Change Control Board","Central Compliance Bureau","Cost and Change Budget","Change and Configuration Branch"], ans: 0, exp: "CCB stands for Change Control Board — a formal group of people responsible for approving or rejecting changes on a project." },
+  { section: "Integrated Change Control", q: "How many main objectives does Integrated Change Control have?", opts: ["Two","Three","Four","Five"], ans: 1, exp: "Integrated Change Control has three main objectives: influencing factors that create changes, determining that a change has occurred, and managing actual changes as they occur." },
+  { section: "Integrated Change Control", q: "Which of the following is one of the three main objectives of Integrated Change Control?", opts: ["Preventing all project changes","Influencing the factors that create changes to ensure that changes are beneficial","Delegating all changes to the project team","Documenting changes only after they are implemented"], ans: 1, exp: "The three objectives are: influencing factors that create changes to ensure they are beneficial, determining that a change has occurred, and managing actual changes as they occur." },
+  { section: "Configuration Mgmt", q: "Configuration management ensures that:", opts: ["The project finishes on time","The descriptions of the project's products are correct and complete","The project budget stays within limits","All team members meet weekly"], ans: 1, exp: "Configuration management ensures that the descriptions of the project's products are correct and complete. It involves identifying and controlling the functional and physical design characteristics of products." },
+  { section: "Closing", q: "What are the two main outputs when closing a project or phase?", opts: ["Project charter and stakeholder register","Final product/service/result transition and organizational process asset updates","WBS and Gantt chart","Risk register and team contract"], ans: 1, exp: "Main closing outputs include: final product, service, or result transition and organizational process assets updates." },
+  { section: "Software Tools", q: "Which type of software tracks the execution of business process flows?", opts: ["Word processing software","Presentation software","Business Service Management (BSM) tools","Spreadsheet software"], ans: 2, exp: "Business Service Management (BSM) tools track the execution of business process flows." },
+  { section: "Strategic Planning", q: "IT governance helps organizations by:", opts: ["Setting team schedules","Maximizing investments in IT and addressing IT-related risks and opportunities","Replacing project managers","Eliminating the need for project charters"], ans: 1, exp: "IT governance helps organizations maximize their investments in IT and address IT-related risks and opportunities. The IT strategy must align with the organization's strategic plan." },
+];
+const shuffled = [...questions].sort(() => Math.random() - 0.5);
+let current = 0, score = 0, answered = false;
+function render() {
+  const body = document.getElementById('quiz-body');
+  const total = shuffled.length;
+  if (current >= total) {
+    const pct = Math.round((score / total) * 100);
+    let title = pct >= 80 ? "Excellent work!" : pct >= 60 ? "Good effort!" : "Keep studying!";
+    let msg = pct >= 80 ? "You have a strong grasp of Module 4 material." : pct >= 60 ? "Review the topics you missed and try again." : "Go back over the slides and give it another shot.";
+    const circumference = 2 * Math.PI * 50;
+    const dash = (pct / 100) * circumference;
+    const color = pct >= 80 ? '#34d48a' : pct >= 60 ? '#34d48a' : '#f76f6f';
+    document.getElementById('prog-fill').style.width = '100%';
+    document.getElementById('prog-label').textContent = 'Complete';
+    document.getElementById('score-live').textContent = '';
+    body.innerHTML = `<div class="results"><div class="score-ring"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/><circle cx="60" cy="60" r="50" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${dash.toFixed(1)} ${circumference.toFixed(1)}" stroke-linecap="round"/></svg><div class="score-center"><div class="score-pct">${pct}%</div><div class="score-sub">${score}/${total}</div></div></div><div class="result-title">${title}</div><div class="result-msg">${msg}</div><div class="stats-grid"><div class="stat"><div class="stat-n green">${score}</div><div class="stat-l">Correct</div></div><div class="stat"><div class="stat-n red">${total - score}</div><div class="stat-l">Incorrect</div></div><div class="stat"><div class="stat-n blue">${total}</div><div class="stat-l">Total</div></div></div><button class="restart-btn" onclick="restart()">↺ Restart quiz</button></div>`;
+    return;
+  }
+  const q = shuffled[current];
+  const letters = ['A','B','C','D'];
+  document.getElementById('prog-fill').style.width = `${(current / total) * 100}%`;
+  document.getElementById('prog-label').textContent = `${current + 1} of ${total}`;
+  document.getElementById('score-live').textContent = `Score: ${score}`;
+  body.innerHTML = `<div class="q-card"><div class="section-badge">${q.section}</div><div class="q-text">${q.q}</div><div class="options" id="opts">${q.opts.map((o, i) => `<button class="opt" id="opt${i}" onclick="pick(${i})"><span class="opt-letter">${letters[i]}</span>${o}</button>`).join('')}</div><div class="feedback" id="fb"></div></div><div id="next-wrap"></div>`;
+  answered = false;
+}
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = shuffled[current];
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  const fb = document.getElementById('fb');
+  if (i === q.ans) { document.getElementById('opt' + i).classList.add('correct'); fb.className = 'feedback correct show'; fb.innerHTML = '<strong>Correct!</strong> ' + q.exp; score++; }
+  else { document.getElementById('opt' + i).classList.add('wrong'); document.getElementById('opt' + q.ans).classList.add('revealed'); fb.className = 'feedback wrong show'; fb.innerHTML = '<strong>Incorrect.</strong> ' + q.exp; }
+  document.getElementById('score-live').textContent = `Score: ${score}`;
+  const label = current + 1 < shuffled.length ? 'Next question <span class="arrow">→</span>' : 'See results <span class="arrow">→</span>';
+  document.getElementById('next-wrap').innerHTML = `<button class="next-btn" onclick="next()">${label}</button>`;
+}
+function next() { current++; render(); }
+function restart() { current = 0; score = 0; render(); }
+render();
+</script>
+</body>
+</html>
